@@ -120,7 +120,7 @@ namespace SurvivalArena.Combat
 
             RawImage paused = Image(hudRoot.transform, "Pause Panel", new Color(0.025f, 0.04f, 0.065f, 0.97f));
             Place(paused.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 320f));
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 390f));
             pausePanel = paused.gameObject;
             Text pauseTitle = Label(paused.transform, "Pause Title", font, 40, FontStyle.Bold, TextAnchor.MiddleCenter);
             Place(pauseTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
@@ -128,19 +128,21 @@ namespace SurvivalArena.Combat
             pauseTitle.text = "PAUSED";
             AddButton(paused.transform, font, "RESUME", -100f, game.Resume);
             AddButton(paused.transform, font, "RESTART", -180f, game.RestartGame);
+            AddButton(paused.transform, font, "MAIN MENU", -260f, game.ReturnToMainMenu);
             pausePanel.SetActive(false);
 
             RawImage finalPanel = Image(hudRoot.transform, "Game Over Panel",
                 new Color(0.025f, 0.04f, 0.065f, 0.9f));
             Place(finalPanel.rectTransform, new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(520f, 330f));
+                Vector2.zero, new Vector2(520f, 400f));
             gameOverText = Label(finalPanel.transform, "Final Score", font, 36,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
             Place(gameOverText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(490f, 190f));
             gameOverText.fontSize = 30;
             AddButton(finalPanel.transform, font, "PLAY AGAIN", -220f, game.RestartGame);
+            AddButton(finalPanel.transform, font, "MAIN MENU", -300f, game.ReturnToMainMenu);
             finalPanel.gameObject.SetActive(false);
         }
 
