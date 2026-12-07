@@ -24,12 +24,28 @@ namespace SurvivalArena.Player
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")]
         private static extern void ArenaPointerCapture(int enabled);
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern int ArenaPointerIsLocked();
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern void ArenaPointerRelease();
 #endif
 
         public Vector2 Move => !gameplayBlocked && IsCursorCaptured ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 Look => !gameplayBlocked && IsCursorCaptured ? lookAction.ReadValue<Vector2>() : Vector2.zero;
         public bool IsSprinting => !gameplayBlocked && IsCursorCaptured && sprintAction.IsPressed();
-        public bool IsCursorCaptured => Cursor.lockState == CursorLockMode.Locked;
+        public bool IsCursorCaptured => PointerCaptured;
+
+        public static bool PointerCaptured
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return ArenaPointerIsLocked() != 0;
+#else
+                return Cursor.lockState == CursorLockMode.Locked;
+#endif
+            }
+        }
 
         private void OnEnable()
         {
@@ -168,8 +184,12 @@ namespace SurvivalArena.Player
 
         private static void ReleaseCursor()
         {
+ #if UNITY_WEBGL && !UNITY_EDITOR
+            ArenaPointerRelease();
+#else
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+#endif
         }
     }
 }

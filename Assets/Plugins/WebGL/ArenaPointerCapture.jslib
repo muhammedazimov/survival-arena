@@ -1,4 +1,12 @@
 mergeInto(LibraryManager.library, {
+    ArenaPointerIsLocked: function() {
+        return Module['canvas'] && document.pointerLockElement === Module['canvas'] ? 1 : 0;
+    },
+    ArenaPointerRelease: function() {
+        if (Module['canvas'] && document.pointerLockElement === Module['canvas'] && document.exitPointerLock) {
+            document.exitPointerLock();
+        }
+    },
     ArenaPointerCapture: function(enabled) {
         var canvas = Module['canvas'];
         if (!canvas) return;

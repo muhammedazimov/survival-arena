@@ -168,7 +168,7 @@ namespace SurvivalArena.Combat
 
             var state = game.CurrentState;
 #if UNITY_WEBGL && !UNITY_EDITOR
-            ArenaTheme.Set(captureHint, Cursor.lockState == CursorLockMode.Locked ?
+            ArenaTheme.Set(captureHint, SurvivalArena.Player.PlayerInputHandler.PointerCaptured ?
                 "WASD Move / Mouse Aim / Shift Sprint / Space Jump / LMB Attack / Esc Pause" :
                 "CLICK INSIDE THE GAME TO CAPTURE THE MOUSE");
 #endif
