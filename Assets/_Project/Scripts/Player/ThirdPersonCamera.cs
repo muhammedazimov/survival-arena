@@ -1,0 +1,62 @@
+using UnityEngine;
+
+namespace SurvivalArena.Player
+{
+    [RequireComponent(typeof(Camera))]
+    public sealed class ThirdPersonCamera : MonoBehaviour
+    {
+        [SerializeField] private Transform target;
+        [SerializeField] private PlayerInputHandler input;
+        [SerializeField, Min(0f)] private float sensitivity = 0.12f;
+        [SerializeField, Min(0.5f)] private float distance = 5f;
+        [SerializeField] private float targetHeight = 1.5f;
+        [SerializeField, Range(-89f, 89f)] private float minPitch = -30f;
+        [SerializeField, Range(-89f, 89f)] private float maxPitch = 70f;
+        [SerializeField, Min(0f)] private float followSmoothTime = 0.06f;
+        [SerializeField] private LayerMask collisionMask = 1;
+        [SerializeField, Min(0.01f)] private float collisionRadius = 0.25f;
+        [SerializeField, Min(0f)] private float collisionPadding = 0.1f;
+
+        private Vector3 smoothedPivot;
+        private Vector3 pivotVelocity;
+        private float yaw;
+        private float pitch;
+        private bool initialized;
+
+        private void LateUpdate()
+        {
+            if (target == null || input == null || !input.isActiveAndEnabled)
+            {
+                return;
+            }
+
+            if (!initialized)
+            {
+                smoothedPivot = target.position + Vector3.up * targetHeight;
+                yaw = transform.eulerAngles.y;
+                pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, transform.eulerAngles.x), minPitch, maxPitch);
+                initialized = true;
+            }
+
+            Vector2 look = input.Look;
+            yaw += look.x * sensitivity;
+            pitch = Mathf.Clamp(pitch - look.y * sensitivity, minPitch, maxPitch);
+
+            Vector3 targetPivot = target.position + Vector3.up * targetHeight;
+            smoothedPivot = Vector3.SmoothDamp(smoothedPivot, targetPivot,
+                ref pivotVelocity, followSmoothTime);
+
+            Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 backward = -(rotation * Vector3.forward);
+            float cameraDistance = distance;
+
+            if (Physics.SphereCast(smoothedPivot, collisionRadius, backward,
+                    out RaycastHit hit, distance, collisionMask, QueryTriggerInteraction.Ignore))
+            {
+                cameraDistance = Mathf.Max(0f, hit.distance - collisionPadding);
+            }
+
+            transform.SetPositionAndRotation(smoothedPivot + backward * cameraDistance, rotation);
+        }
+    }
+}
