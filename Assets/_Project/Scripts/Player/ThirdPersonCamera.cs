@@ -22,6 +22,17 @@ namespace SurvivalArena.Player
         private float yaw;
         private float pitch;
         private bool initialized;
+        private float shakeUntil;
+        private float shakeDuration;
+        private float shakeMagnitude;
+
+        public void PlayHitShake(float magnitude, float duration)
+        {
+            if (duration <= 0f) return;
+            shakeMagnitude = Mathf.Clamp(magnitude, 0f, 1.5f);
+            shakeDuration = duration;
+            shakeUntil = Time.time + duration;
+        }
 
         private void LateUpdate()
         {
@@ -56,7 +67,16 @@ namespace SurvivalArena.Player
                 cameraDistance = Mathf.Max(0f, hit.distance - collisionPadding);
             }
 
-            transform.SetPositionAndRotation(smoothedPivot + backward * cameraDistance, rotation);
+            // Rotation-only shake preserves the collision-tested camera position.
+            Quaternion displayRotation = rotation;
+            if (Time.time < shakeUntil)
+            {
+                float fade = Mathf.Clamp01((shakeUntil - Time.time) / shakeDuration);
+                float phase = Time.time * 75f;
+                displayRotation *= Quaternion.Euler(Mathf.Sin(phase) * shakeMagnitude * fade,
+                    Mathf.Cos(phase * 1.3f) * shakeMagnitude * fade, 0f);
+            }
+            transform.SetPositionAndRotation(smoothedPivot + backward * cameraDistance, displayRotation);
         }
     }
 }

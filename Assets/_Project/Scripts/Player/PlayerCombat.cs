@@ -23,6 +23,8 @@ namespace SurvivalArena.Player
         private Health health;
         private MeshRenderer indicator;
         private Mesh indicatorMesh;
+        private MaterialPropertyBlock indicatorBlock;
+        private float indicatorShownAt;
         private Material indicatorInstance;
         private float nextAttackAt;
         private float hideIndicatorAt;
@@ -41,7 +43,8 @@ namespace SurvivalArena.Player
                 indicatorMesh = CreateWedge();
                 visual.GetComponent<MeshFilter>().sharedMesh = indicatorMesh;
                 indicatorInstance = new Material(indicatorMaterial);
-                indicatorInstance.SetColor("_BaseColor", new Color(1f, 0.75f, 0.08f, 1f));
+                indicatorInstance.SetColor("_BaseColor", new Color(1f, 0.66f, 0.12f, 1f));
+                indicatorBlock = new MaterialPropertyBlock();
                 indicator = visual.GetComponent<MeshRenderer>();
                 indicator.sharedMaterial = indicatorInstance;
                 indicator.shadowCastingMode = ShadowCastingMode.Off;
@@ -55,6 +58,13 @@ namespace SurvivalArena.Player
             if (indicator != null && indicator.enabled && Time.time >= hideIndicatorAt)
             {
                 indicator.enabled = false;
+            }
+            if (indicator != null && indicator.enabled)
+            {
+                float t = Mathf.Clamp01((Time.time - indicatorShownAt) / Mathf.Max(0.01f, indicatorDuration));
+                indicatorBlock.SetColor("_BaseColor", Color.Lerp(new Color(1f, 0.9f, 0.45f),
+                    new Color(0.9f, 0.24f, 0.035f), t));
+                indicator.SetPropertyBlock(indicatorBlock);
             }
 
             if (!input.ConsumeAttack() || !health.IsAlive || Time.time < nextAttackAt)
@@ -120,34 +130,34 @@ namespace SurvivalArena.Player
                 return;
             }
 
+            indicatorShownAt = Time.time;
             hideIndicatorAt = Time.time + indicatorDuration;
             indicator.enabled = true;
         }
 
         private Mesh CreateWedge()
         {
-            const int segments = 28;
-            Vector3[] vertices = new Vector3[segments + 2];
-            int[] triangles = new int[segments * 3];
-            vertices[0] = new Vector3(0f, -0.8f, 0f);
+            const int segments = 36;
+            var vertices = new Vector3[(segments + 1) * 2];
+            var triangles = new int[segments * 12];
             for (int i = 0; i <= segments; i++)
             {
-                float angle = (-attackAngle * 0.5f + attackAngle * i / segments) *
-                    Mathf.Deg2Rad;
-                vertices[i + 1] = new Vector3(Mathf.Sin(angle) * range, -0.8f,
-                    Mathf.Cos(angle) * range);
-                if (i == segments)
-                {
-                    continue;
-                }
-
-                int index = i * 3;
-                triangles[index] = 0;
-                triangles[index + 1] = i + 1;
-                triangles[index + 2] = i + 2;
+                float t = i / (float)segments;
+                float angle = (-attackAngle * 0.5f + attackAngle * t) * Mathf.Deg2Rad;
+                float thickness = Mathf.Sin(Mathf.PI * t) * 0.36f + 0.015f;
+                Vector3 direction = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+                float height = -0.35f + Mathf.Sin(t * Mathf.PI) * 0.17f;
+                vertices[i * 2] = direction * range + Vector3.up * height;
+                vertices[i * 2 + 1] = direction * Mathf.Max(0f, range - thickness) + Vector3.up * (height - 0.08f);
+                if (i == segments) continue;
+                int v = i * 2;
+                int k = i * 12;
+                triangles[k] = v; triangles[k + 1] = v + 1; triangles[k + 2] = v + 2;
+                triangles[k + 3] = v + 2; triangles[k + 4] = v + 1; triangles[k + 5] = v + 3;
+                triangles[k + 6] = v; triangles[k + 7] = v + 2; triangles[k + 8] = v + 1;
+                triangles[k + 9] = v + 2; triangles[k + 10] = v + 3; triangles[k + 11] = v + 1;
             }
-
-            Mesh mesh = new Mesh { name = "Melee Arc" };
+            Mesh mesh = new Mesh { name = "Melee Slash" };
             mesh.vertices = vertices;
             mesh.triangles = triangles;
             mesh.RecalculateNormals();

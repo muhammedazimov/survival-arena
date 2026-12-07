@@ -20,6 +20,7 @@ namespace SurvivalArena.Systems
         private NavMeshPath path;
         private int agentTypeId;
         private Health playerHealth;
+        [SerializeField] private CombatEffects combatEffects;
 
         private void Awake()
         {
@@ -128,6 +129,7 @@ namespace SurvivalArena.Systems
                     continue;
                 }
 
+                if (combatEffects != null) combatEffects.Observe(instanceHealth);
                 spawned = instanceHealth;
                 return true;
             }

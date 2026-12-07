@@ -13,6 +13,7 @@ namespace SurvivalArena.Combat
 
         public event Action<float, float> OnHealthChanged;
         public event Action<Health> OnDeath;
+        public event Action<Health, float> DamageTaken;
 
         private void Awake()
         {
@@ -54,6 +55,7 @@ namespace SurvivalArena.Combat
             float previous = CurrentHealth;
             CurrentHealth = Mathf.Clamp(previous - amount, 0f, MaximumHealth);
             OnHealthChanged?.Invoke(previous, CurrentHealth);
+            DamageTaken?.Invoke(this, previous - CurrentHealth);
             if (CurrentHealth == 0f)
             {
                 OnDeath?.Invoke(this);
