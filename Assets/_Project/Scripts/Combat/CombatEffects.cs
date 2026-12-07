@@ -25,11 +25,10 @@ namespace SurvivalArena.Combat
             public float duration;
             public bool active;
             public Color color;
-#if UNITY_WEBGL && !UNITY_EDITOR
-            public Image[] sparks;
-            public Vector3 impact;
-            public Color sparkColor;
-#endif
+            // Keep the same field layout in Editor and player assemblies.
+            [System.NonSerialized] public Image[] sparks;
+            [System.NonSerialized] public Vector3 impact;
+            [System.NonSerialized] public Color sparkColor;
         }
 
         private Slot[] slots;
