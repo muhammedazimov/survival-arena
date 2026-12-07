@@ -1,3 +1,4 @@
+using SurvivalArena.Combat;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -15,15 +16,18 @@ namespace SurvivalArena.Enemies
         [SerializeField, Min(0.5f)] private float targetSampleRadius = 3f;
 
         private NavMeshAgent agent;
+        private Health targetHealth;
         private Vector3 lastDestination;
         private float nextPathUpdate;
         private float bindingCheckAt;
         private bool hasDestination;
         private bool bindingChecked;
+        private bool attacking;
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
+            targetHealth = target != null ? target.GetComponent<Health>() : null;
             agent.speed = moveSpeed;
             agent.stoppingDistance = stoppingDistance;
             agent.acceleration = acceleration;
@@ -32,6 +36,7 @@ namespace SurvivalArena.Enemies
 
         private void OnEnable()
         {
+            attacking = false;
             hasDestination = false;
             bindingChecked = false;
             bindingCheckAt = Time.time + 0.25f;
@@ -69,7 +74,12 @@ namespace SurvivalArena.Enemies
 
             bindingChecked = true;
 
-            if (target == null)
+            if (attacking)
+            {
+                return;
+            }
+
+            if (target == null || targetHealth != null && !targetHealth.IsAlive)
             {
                 if (hasDestination)
                 {
@@ -134,12 +144,37 @@ namespace SurvivalArena.Enemies
         public void Initialize(Transform playerTarget)
         {
             target = playerTarget;
+            targetHealth = target != null ? target.GetComponent<Health>() : null;
             hasDestination = false;
             nextPathUpdate = Time.time;
 
             if (agent != null && agent.isOnNavMesh)
             {
                 agent.ResetPath();
+            }
+        }
+
+        public void SetAttacking(bool value)
+        {
+            if (attacking == value)
+            {
+                if (value && agent != null && agent.isOnNavMesh)
+                {
+                    agent.isStopped = true;
+                    agent.updateRotation = false;
+                }
+
+                return;
+            }
+
+            attacking = value;
+            hasDestination = false;
+            nextPathUpdate = Time.time;
+            if (agent != null && agent.isOnNavMesh)
+            {
+                agent.isStopped = value;
+                agent.ResetPath();
+                agent.updateRotation = !value;
             }
         }
     }

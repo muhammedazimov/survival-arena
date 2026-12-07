@@ -25,7 +25,7 @@ namespace SurvivalArena.Player
 
         private void LateUpdate()
         {
-            if (target == null || input == null || !input.isActiveAndEnabled)
+            if (target == null)
             {
                 return;
             }
@@ -38,7 +38,7 @@ namespace SurvivalArena.Player
                 initialized = true;
             }
 
-            Vector2 look = input.Look;
+            Vector2 look = input != null && input.isActiveAndEnabled ? input.Look : Vector2.zero;
             yaw += look.x * sensitivity;
             pitch = Mathf.Clamp(pitch - look.y * sensitivity, minPitch, maxPitch);
 

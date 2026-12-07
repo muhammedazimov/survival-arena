@@ -304,6 +304,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7295367985285004253, guid: ac99df34dfe9b475e83f29aa0fb8f888, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 1121262374}
     - target: {fileID: 8029143976159025323, guid: ac99df34dfe9b475e83f29aa0fb8f888, type: 3}
       propertyPath: m_Name
       value: Test Grunt 3
@@ -1038,6 +1042,11 @@ GameObject:
   - component: {fileID: 1121262371}
   - component: {fileID: 1121262368}
   - component: {fileID: 1121262370}
+  - component: {fileID: 1121262374}
+  - component: {fileID: 1121262378}
+  - component: {fileID: 1121262377}
+  - component: {fileID: 1121262376}
+  - component: {fileID: 1121262375}
   m_Layer: 2
   m_Name: Player
   m_TagString: Untagged
@@ -1173,6 +1182,82 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1121262367}
   m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1121262374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121262367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c472c0d70d594f5a9e934a99fce15c03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Combat.Health
+  maximumHealth: 100
+--- !u!114 &1121262375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121262367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc8174f372b4446a9c23f5ecb74d3284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Combat.DamageFlash
+  targetRenderer: {fileID: 1121262372}
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  duration: 0.12
+--- !u!114 &1121262376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121262367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9fe384e36d3447291dfef1d646c9af4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Combat.CombatDebugDisplay
+--- !u!114 &1121262377
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121262367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07e31fb215044e3093a1904d49c7776e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Player.PlayerDeathHandler
+--- !u!114 &1121262378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121262367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f07200aadd244522978e6d5897196ed9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Player.PlayerCombat
+  damage: 25
+  cooldown: 0.5
+  range: 2.5
+  attackAngle: 90
+  damageTargets:
+    serializedVersion: 2
+    m_Bits: 256
+  blockingGeometry:
+    serializedVersion: 2
+    m_Bits: 1
+  indicatorMaterial: {fileID: 2100000, guid: 4cc61ecc0fac24086a27747a85694f99, type: 2}
+  indicatorDuration: 0.15
 --- !u!1 &1470222169
 GameObject:
   m_ObjectHideFlags: 0
@@ -1609,6 +1694,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7295367985285004253, guid: ac99df34dfe9b475e83f29aa0fb8f888, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 1121262374}
     - target: {fileID: 8029143976159025323, guid: ac99df34dfe9b475e83f29aa0fb8f888, type: 3}
       propertyPath: m_Name
       value: Test Grunt 2
@@ -1936,6 +2025,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7295367985285004253, guid: ac99df34dfe9b475e83f29aa0fb8f888, type: 3}
+      propertyPath: target
+      value: 
+      objectReference: {fileID: 1121262374}
     - target: {fileID: 8029143976159025323, guid: ac99df34dfe9b475e83f29aa0fb8f888, type: 3}
       propertyPath: m_Name
       value: Test Grunt 1

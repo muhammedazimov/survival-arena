@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6635652712084513115}
   - component: {fileID: 8120047948812028200}
   - component: {fileID: 323545747929281417}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -102,7 +102,11 @@ GameObject:
   - component: {fileID: 8350379393458595655}
   - component: {fileID: 2031819690591199948}
   - component: {fileID: 4530274017485418996}
-  m_Layer: 0
+  - component: {fileID: 864513432734730408}
+  - component: {fileID: 7295367985285004253}
+  - component: {fileID: 5032261742599835454}
+  - component: {fileID: 544396611276825450}
+  m_Layer: 8
   m_Name: Grunt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -189,3 +193,64 @@ MonoBehaviour:
   angularSpeed: 360
   pathUpdateInterval: 0.2
   targetSampleRadius: 3
+--- !u!114 &864513432734730408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029143976159025323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c472c0d70d594f5a9e934a99fce15c03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Combat.Health
+  maximumHealth: 100
+--- !u!114 &7295367985285004253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029143976159025323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2089cd2130b491fabb2e6f7cfd22f51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Enemies.EnemyCombat
+  target: {fileID: 0}
+  damage: 10
+  cooldown: 1.2
+  range: 1.8
+  turnSpeed: 540
+  blockingGeometry:
+    serializedVersion: 2
+    m_Bits: 1
+--- !u!114 &5032261742599835454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029143976159025323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93989952a25b4c46b2b58b0e020bb806, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Enemies.EnemyDeathHandler
+  removalDelay: 1
+--- !u!114 &544396611276825450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029143976159025323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc8174f372b4446a9c23f5ecb74d3284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalArena.Combat.DamageFlash
+  targetRenderer: {fileID: 323545747929281417}
+  flashColor: {r: 1, g: 1, b: 1, a: 1}
+  duration: 0.12

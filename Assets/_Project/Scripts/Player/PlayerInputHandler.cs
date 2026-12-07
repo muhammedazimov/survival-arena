@@ -14,7 +14,10 @@ namespace SurvivalArena.Player
         private InputAction jumpAction;
         private InputAction releaseCursorAction;
         private InputAction captureCursorAction;
+        private InputAction attackAction;
         private bool jumpRequested;
+        private bool attackRequested;
+        private int cursorCapturedFrame = -1;
 
         public Vector2 Move => IsCursorCaptured ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 Look => IsCursorCaptured ? lookAction.ReadValue<Vector2>() : Vector2.zero;
@@ -37,10 +40,12 @@ namespace SurvivalArena.Player
             jumpAction = gameplayMap.FindAction("Jump", true);
             releaseCursorAction = gameplayMap.FindAction("ReleaseCursor", true);
             captureCursorAction = gameplayMap.FindAction("CaptureCursor", true);
+            attackAction = gameplayMap.FindAction("Attack", true);
 
             jumpAction.performed += OnJump;
             releaseCursorAction.performed += OnReleaseCursor;
             captureCursorAction.performed += OnCaptureCursor;
+            attackAction.performed += OnAttack;
             gameplayMap.Enable();
             CaptureCursor();
         }
@@ -53,9 +58,11 @@ namespace SurvivalArena.Player
                 jumpAction.performed -= OnJump;
                 releaseCursorAction.performed -= OnReleaseCursor;
                 captureCursorAction.performed -= OnCaptureCursor;
+                attackAction.performed -= OnAttack;
             }
 
             jumpRequested = false;
+            attackRequested = false;
             ReleaseCursor();
         }
 
@@ -63,6 +70,13 @@ namespace SurvivalArena.Player
         {
             bool requested = jumpRequested;
             jumpRequested = false;
+            return requested;
+        }
+
+        public bool ConsumeAttack()
+        {
+            bool requested = attackRequested && IsCursorCaptured && cursorCapturedFrame != Time.frameCount;
+            attackRequested = false;
             return requested;
         }
 
@@ -80,7 +94,17 @@ namespace SurvivalArena.Player
         {
             if (!IsCursorCaptured)
             {
+                cursorCapturedFrame = Time.frameCount;
+                attackRequested = false;
                 CaptureCursor();
+            }
+        }
+
+        private void OnAttack(InputAction.CallbackContext context)
+        {
+            if (IsCursorCaptured && cursorCapturedFrame != Time.frameCount)
+            {
+                attackRequested = true;
             }
         }
 
