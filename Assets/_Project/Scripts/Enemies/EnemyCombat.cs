@@ -82,5 +82,10 @@ namespace SurvivalArena.Enemies
             nextAttackAt = Time.time;
             SetAttacking(false);
         }
+
+        public void ConfigureDamage(float amount)
+        {
+            damage = Mathf.Max(0f, amount);
+        }
     }
 }

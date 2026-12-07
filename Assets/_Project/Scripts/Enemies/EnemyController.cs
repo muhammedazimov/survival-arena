@@ -154,6 +154,15 @@ namespace SurvivalArena.Enemies
             }
         }
 
+        public void ConfigureSpeed(float speed)
+        {
+            moveSpeed = Mathf.Max(0f, speed);
+            if (agent != null)
+            {
+                agent.speed = moveSpeed;
+            }
+        }
+
         public void SetAttacking(bool value)
         {
             if (attacking == value)

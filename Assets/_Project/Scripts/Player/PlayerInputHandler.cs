@@ -80,6 +80,12 @@ namespace SurvivalArena.Player
             return requested;
         }
 
+        public void ClearBufferedActions()
+        {
+            jumpRequested = false;
+            attackRequested = false;
+        }
+
         private void OnJump(InputAction.CallbackContext context)
         {
             if (IsCursorCaptured)

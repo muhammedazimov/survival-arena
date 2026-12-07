@@ -19,6 +19,31 @@ namespace SurvivalArena.Combat
             CurrentHealth = MaximumHealth;
         }
 
+        public void ConfigureForSpawn(float value)
+        {
+            if (gameObject.activeInHierarchy || float.IsNaN(value) || float.IsInfinity(value) || value < 1f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(value), "Spawn health requires an inactive object and a finite positive value.");
+            }
+
+            maximumHealth = value;
+            CurrentHealth = value;
+        }
+
+        public bool Heal(float amount)
+        {
+            if (!IsAlive || float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0f ||
+                CurrentHealth >= MaximumHealth)
+            {
+                return false;
+            }
+
+            float previous = CurrentHealth;
+            CurrentHealth = Mathf.Clamp(previous + amount, 0f, MaximumHealth);
+            OnHealthChanged?.Invoke(previous, CurrentHealth);
+            return true;
+        }
+
         public bool TakeDamage(float amount)
         {
             if (!IsAlive || float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0f)

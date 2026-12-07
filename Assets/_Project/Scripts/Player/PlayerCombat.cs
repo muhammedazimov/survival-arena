@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SurvivalArena.Combat;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SurvivalArena.Player
 {
@@ -20,7 +21,9 @@ namespace SurvivalArena.Player
         private Collider[] overlaps = new Collider[32];
         private PlayerInputHandler input;
         private Health health;
-        private LineRenderer indicator;
+        private MeshRenderer indicator;
+        private Mesh indicatorMesh;
+        private Material indicatorInstance;
         private float nextAttackAt;
         private float hideIndicatorAt;
 
@@ -30,14 +33,17 @@ namespace SurvivalArena.Player
             health = GetComponent<Health>();
             if (indicatorMaterial != null)
             {
-                GameObject visual = new GameObject("Melee Indicator");
+                GameObject visual = new GameObject("Melee Indicator",
+                    typeof(MeshFilter), typeof(MeshRenderer));
                 visual.transform.SetParent(transform, false);
-                indicator = visual.AddComponent<LineRenderer>();
-                indicator.sharedMaterial = indicatorMaterial;
-                indicator.useWorldSpace = false;
-                indicator.loop = false;
-                indicator.widthMultiplier = 0.08f;
-                indicator.positionCount = 9;
+                indicatorMesh = CreateWedge();
+                visual.GetComponent<MeshFilter>().sharedMesh = indicatorMesh;
+                indicatorInstance = new Material(indicatorMaterial);
+                indicatorInstance.SetColor("_BaseColor", new Color(1f, 0.75f, 0.08f, 1f));
+                indicator = visual.GetComponent<MeshRenderer>();
+                indicator.sharedMaterial = indicatorInstance;
+                indicator.shadowCastingMode = ShadowCastingMode.Off;
+                indicator.receiveShadows = false;
                 indicator.enabled = false;
             }
         }
@@ -111,16 +117,38 @@ namespace SurvivalArena.Player
                 return;
             }
 
-            for (int i = 0; i < indicator.positionCount; i++)
-            {
-                float angle = (-attackAngle * 0.5f + attackAngle * i / (indicator.positionCount - 1))
-                    * Mathf.Deg2Rad;
-                indicator.SetPosition(i, new Vector3(Mathf.Sin(angle) * range, -0.8f,
-                    Mathf.Cos(angle) * range));
-            }
-
             hideIndicatorAt = Time.time + indicatorDuration;
             indicator.enabled = true;
+        }
+
+        private Mesh CreateWedge()
+        {
+            const int segments = 28;
+            Vector3[] vertices = new Vector3[segments + 2];
+            int[] triangles = new int[segments * 3];
+            vertices[0] = new Vector3(0f, -0.8f, 0f);
+            for (int i = 0; i <= segments; i++)
+            {
+                float angle = (-attackAngle * 0.5f + attackAngle * i / segments) *
+                    Mathf.Deg2Rad;
+                vertices[i + 1] = new Vector3(Mathf.Sin(angle) * range, -0.8f,
+                    Mathf.Cos(angle) * range);
+                if (i == segments)
+                {
+                    continue;
+                }
+
+                int index = i * 3;
+                triangles[index] = 0;
+                triangles[index + 1] = i + 1;
+                triangles[index + 2] = i + 2;
+            }
+
+            Mesh mesh = new Mesh { name = "Melee Arc" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            return mesh;
         }
 
         private void OnDrawGizmosSelected()
@@ -140,6 +168,19 @@ namespace SurvivalArena.Player
             if (indicator != null)
             {
                 indicator.enabled = false;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (indicatorMesh != null)
+            {
+                Destroy(indicatorMesh);
+            }
+
+            if (indicatorInstance != null)
+            {
+                Destroy(indicatorInstance);
             }
         }
     }

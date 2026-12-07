@@ -1,6 +1,6 @@
 # Survival Arena
 
-Survival Arena is a 3D survival arena game and portfolio project for the Darktheme Studios Game Developer/Producer Accelerator program. The arena, player movement, camera, enemy pursuit, and melee combat are playable.
+Survival Arena is a 3D survival arena game and portfolio project for the Darktheme Studios Game Developer/Producer Accelerator program. The arena, player movement, camera, enemy pursuit, and melee combat are playable. Wave and scoring systems are ready for Unity Play Mode validation.
 
 ## Technology stack
 
@@ -19,7 +19,7 @@ Survival Arena is a 3D survival arena game and portfolio project for the Darkthe
 
 ## Development status
 
-Phases 2 through 4 are implemented and Play Mode tested, including health, melee combat, damage feedback, and death handling. The existing Unity template assets and sample scene remain in place.
+Phases 2 through 4 are implemented and Play Mode tested. Phase 5 adds waves, progressive enemy difficulty, scoring, a persistent high score, and game states. Its scene setup and Play Mode behavior still require Unity validation. The existing Unity template assets and sample scene remain in place.
 
 ## Project setup
 
@@ -30,14 +30,19 @@ Phases 2 through 4 are implemented and Play Mode tested, including health, melee
 5. Open `Arena.unity` and enter Play Mode to try the movement and camera prototype.
 6. In Unity, choose **Tools > Survival Arena > Setup Enemy Navigation** to create a baked NavMesh, the reusable Grunt prefab, and three test enemies in the existing Arena scene. Run this in Edit Mode; the command reuses existing assets and preserves the scene's player and camera setup.
 7. In Edit Mode, choose **Tools > Survival Arena > Setup Combat System** to update the player, Grunt prefab, and existing test Grunts. Save the scene, then enter Play Mode to test left-click melee attacks and enemy attacks. Escape releases the cursor; the click that recaptures it does not attack.
+8. In Edit Mode, choose **Tools > Survival Arena > Setup Wave and Score Systems**. The command adds a Systems hierarchy and eight spawn points, removes the three known temporary test Grunts after validating their references, and adds Arena to the build scene list. It preserves the baked NavMesh and reusable Grunt prefab. Open Arena and enter Play Mode to test the survival loop.
 
 ## Enemy prototype
 
-`EnemyController` pursues an explicitly assigned player target with a `NavMeshAgent`. The setup command configures an Arena `NavMeshSurface` from ground, walls, and obstacles, marks obstacle and wall tops nonwalkable, and saves baked navigation data. Waves and scoring are planned for later phases.
+`EnemyController` pursues an explicitly assigned player target with a `NavMeshAgent`. The setup command configures an Arena `NavMeshSurface` from ground, walls, and obstacles, marks obstacle and wall tops nonwalkable, and saves baked navigation data.
 
 ## Combat prototype
 
-`Health` owns current health and publishes health-change and death events. Player melee attacks can damage multiple Grunts in a frontal arc; Grunts pause navigation to attack a nearby visible player. Damage flashes, a brief attack indicator, and an Editor/development-build health readout support testing. Death handlers stop movement and attacks. The combat setup command assigns a dedicated Enemy layer while retaining Default for arena geometry and the existing player/camera layers. The final HUD and game-over flow are planned for later phases.
+`Health` owns current health and publishes health-change and death events. Player melee attacks can damage multiple Grunts in a frontal arc; Grunts pause navigation to attack a nearby visible player. Damage flashes and a brief filled melee wedge clarify hits and attack direction. Death handlers stop movement and attacks. The combat setup command assigns a dedicated Enemy layer while retaining Default for arena geometry and the existing player/camera layers. The final HUD and game-over flow are planned for later phases.
+
+## Survival loop and scoring
+
+The first wave spawns three Grunts. Each later wave adds two enemies, with at most 30 alive at once. Kills award 100 points; completing wave *n* awards an additional `250 × n` points and heals the living player by 20 HP, up to maximum health. A five-second intermission separates waves. Enemy health starts at 50 and rises by 5 per wave; damage starts at 10 and rises by 1; speed starts at 3.5 m/s and rises by 0.1 m/s per wave, capped at 6 m/s. The best score is saved locally with PlayerPrefs when a run ends. A temporary screen-space HUD shows a large player health bar, wave, enemy counts, state, countdown, and scores. The final HUD and menus are still planned.
 
 ## Known issues
 
