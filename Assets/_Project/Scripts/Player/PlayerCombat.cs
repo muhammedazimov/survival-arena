@@ -27,6 +27,8 @@ namespace SurvivalArena.Player
         private float nextAttackAt;
         private float hideIndicatorAt;
 
+        public event System.Action<float> AttackPerformed;
+
         private void Awake()
         {
             input = GetComponent<PlayerInputHandler>();
@@ -62,6 +64,7 @@ namespace SurvivalArena.Player
 
             nextAttackAt = Time.time + cooldown;
             ShowIndicator();
+            AttackPerformed?.Invoke(cooldown);
             Vector3 origin = transform.position;
             int count;
             do
