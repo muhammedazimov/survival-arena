@@ -21,6 +21,10 @@ namespace SurvivalArena.Player
         private bool jumpRequested;
         private bool attackRequested;
         private int cursorCapturedFrame = -1;
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern void ArenaPointerCapture(int enabled);
+#endif
 
         public Vector2 Move => !gameplayBlocked && IsCursorCaptured ? moveAction.ReadValue<Vector2>() : Vector2.zero;
         public Vector2 Look => !gameplayBlocked && IsCursorCaptured ? lookAction.ReadValue<Vector2>() : Vector2.zero;
@@ -50,7 +54,13 @@ namespace SurvivalArena.Player
             captureCursorAction.performed += OnCaptureCursor;
             attackAction.performed += OnAttack;
             gameplayMap.Enable();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            UnityEngine.WebGLInput._stickyCursorLock = false;
+            ReleaseCursor();
+            ArenaPointerCapture(1);
+#else
             CaptureCursor();
+#endif
         }
 
         private void OnDisable()
@@ -66,6 +76,9 @@ namespace SurvivalArena.Player
 
             jumpRequested = false;
             attackRequested = false;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            ArenaPointerCapture(0);
+#endif
             ReleaseCursor();
         }
 
@@ -107,11 +120,16 @@ namespace SurvivalArena.Player
         {
             gameplayBlocked = blocked;
             ClearBufferedActions();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            ArenaPointerCapture(blocked ? 0 : 1);
+#endif
             if (blocked) ReleaseCursor();
             else
             {
                 cursorCapturedFrame = Time.frameCount;
+#if !UNITY_WEBGL || UNITY_EDITOR
                 CaptureCursor();
+#endif
             }
         }
 
@@ -121,7 +139,9 @@ namespace SurvivalArena.Player
             {
                 cursorCapturedFrame = Time.frameCount;
                 attackRequested = false;
+#if !UNITY_WEBGL || UNITY_EDITOR
                 CaptureCursor();
+#endif
             }
         }
 

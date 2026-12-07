@@ -23,6 +23,7 @@ namespace SurvivalArena.Combat
         private GameObject finalPanel;
         private GameObject ownedEventSystem;
         private Text healthText, waveText, enemyText, scoreText, bestText, bannerText;
+        private Text captureHint;
         private Text finalWave, finalScore, finalBest, recordText;
         private Image healthFill;
         private CanvasGroup banner;
@@ -109,7 +110,7 @@ namespace SurvivalArena.Combat
             var hint = ArenaTheme.Rect(layer, "Controls", new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(920f, 30f));
             ArenaTheme.Fill(hint, new Color(0.04f, 0.05f, 0.07f, 0.75f));
-            ArenaTheme.Label(hint, font, "WASD Move / Mouse Aim / Shift Sprint / Space Jump / LMB Attack / Esc Pause",
+            captureHint = ArenaTheme.Label(hint, font, "WASD Move / Mouse Aim / Shift Sprint / Space Jump / LMB Attack / Esc Pause",
                 15, ArenaTheme.Text, Vector2.zero, new Vector2(910f, 28f));
 
             if (EventSystem.current == null && FindFirstObjectByType<EventSystem>() == null)
@@ -166,6 +167,11 @@ namespace SurvivalArena.Combat
             ArenaTheme.Set(bestText, $"BEST  {score.HighScore:N0}");
 
             var state = game.CurrentState;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            ArenaTheme.Set(captureHint, Cursor.lockState == CursorLockMode.Locked ?
+                "WASD Move / Mouse Aim / Shift Sprint / Space Jump / LMB Attack / Esc Pause" :
+                "CLICK INSIDE THE GAME TO CAPTURE THE MOUSE");
+#endif
             if (waves.CurrentWave != previousWave && waves.CurrentWave > 0)
             {
                 previousWave = waves.CurrentWave;
