@@ -19,7 +19,7 @@ Survival Arena is a 3D survival arena game and portfolio project for the Darkthe
 
 ## Development status
 
-Phases 2 through 4 are implemented and Play Mode tested. Phase 5 adds waves, progressive enemy difficulty, scoring, a persistent high score, and game states. The survival loop and improved combat HUD have been manually tested. The interactive pause and restart controls are implemented and await local Unity validation. The existing Unity template assets and sample scene remain in place.
+Phases 2 through 4 are implemented and Play Mode tested. Phase 5 adds waves, progressive enemy difficulty, scoring, a persistent high score, and game states. The survival loop and improved combat HUD have been manually tested. The interactive pause, resume, restart and Game Over controls have passed local Play Mode tests. Main menu integration is implemented and awaits local validation. The existing Unity template assets and sample scene remain in place.
 
 ## Project setup
 
@@ -32,6 +32,8 @@ Phases 2 through 4 are implemented and Play Mode tested. Phase 5 adds waves, pro
 7. In Edit Mode, choose **Tools > Survival Arena > Setup Combat System** to update the player, Grunt prefab, and existing test Grunts. Save the scene, then enter Play Mode to test left-click melee attacks and enemy attacks. Escape toggles pause and resume; the click that recaptures the cursor does not attack.
 8. In Edit Mode, choose **Tools > Survival Arena > Setup Wave and Score Systems**. The command adds a Systems hierarchy and eight spawn points, removes the three known temporary test Grunts after validating their references, and adds Arena to the build scene list. It preserves the baked NavMesh and reusable Grunt prefab. Open Arena and enter Play Mode to test the survival loop.
 
+9. In Edit Mode, choose **Tools > Survival Arena > Setup Main Menu** to generate the MainMenu scene and register MainMenu and Arena in that order. Open MainMenu and enter Play Mode. The setup is safe to rerun and does not rebuild Arena.
+
 ## Enemy prototype
 
 `EnemyController` pursues an explicitly assigned player target with a `NavMeshAgent`. The setup command configures an Arena `NavMeshSurface` from ground, walls, and obstacles, marks obstacle and wall tops nonwalkable, and saves baked navigation data.
@@ -42,7 +44,7 @@ Phases 2 through 4 are implemented and Play Mode tested. Phase 5 adds waves, pro
 
 ## Survival loop and scoring
 
-The first wave spawns three Grunts. Each later wave adds two enemies, with at most 30 alive at once. Kills award 100 points; completing wave *n* awards an additional `250 × n` points and heals the living player by 20 HP, up to maximum health. A five-second intermission separates waves. Enemy health starts at 50 and rises by 5 per wave; damage starts at 10 and rises by 1; speed starts at 3.5 m/s and rises by 0.1 m/s per wave, capped at 6 m/s. The best score is saved locally with PlayerPrefs when a run ends. A temporary screen-space HUD shows a large player health bar, wave, enemy counts, state, countdown, and scores. The Arena now has interactive Pause and Game Over panels. Restarting from either panel saves any earned high score and starts a new run. The main menu and final HUD layout are still planned. The new UI requires local Play Mode validation.
+The first wave spawns three Grunts. Each later wave adds two enemies, with at most 30 alive at once. Kills award 100 points; completing wave *n* awards an additional `250 × n` points and heals the living player by 20 HP, up to maximum health. A five-second intermission separates waves. Enemy health starts at 50 and rises by 5 per wave; damage starts at 10 and rises by 1; speed starts at 3.5 m/s and rises by 0.1 m/s per wave, capped at 6 m/s. The best score is saved locally with PlayerPrefs when a run ends. A temporary screen-space HUD shows a large player health bar, wave, enemy counts, state, countdown, and scores. The Arena now has interactive Pause and Game Over panels. Restarting from either panel saves any earned high score and starts a new run. Returning to the main menu also saves any earned high score. The main menu includes Play, How to Play, saved high score, and Quit on non-WebGL platforms. Main menu scene generation and transitions require local Play Mode validation; final HUD layout remains planned.
 
 ## Known issues
 
