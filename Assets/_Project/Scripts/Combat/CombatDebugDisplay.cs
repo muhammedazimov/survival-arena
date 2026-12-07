@@ -1,5 +1,6 @@
 using SurvivalArena.Core;
 using SurvivalArena.Systems;
+using SurvivalArena.UI;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -17,270 +18,199 @@ namespace SurvivalArena.Combat
 
         private Health playerHealth;
         private GameObject hudRoot;
-        private Text healthText;
-        private Text statsText;
-        private Text gameOverText;
+        private GameObject hud;
         private GameObject pausePanel;
+        private GameObject finalPanel;
         private GameObject ownedEventSystem;
-        private RawImage healthFill;
+        private Text healthText, waveText, enemyText, scoreText, bestText, bannerText;
+        private Text finalWave, finalScore, finalBest, recordText;
+        private Image healthFill;
+        private CanvasGroup banner;
         private float nextRefreshAt;
+        private float waveBannerUntil;
+        private int previousWave = -1;
+        private int startingBest;
 
         private void Start()
         {
             playerHealth = GetComponent<Health>();
-            if (game == null || waves == null || score == null)
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (game == null || waves == null || score == null || font == null)
             {
-                Debug.LogError("Prototype HUD is missing its game, wave, or score reference.", this);
+                Debug.LogError("HUD is missing a required reference or font.", this);
                 enabled = false;
                 return;
             }
-
-            BuildHud();
+            startingBest = ScoreManager.SavedHighScore;
+            BuildHud(font);
             Refresh();
         }
 
         private void Update()
         {
-            if (Time.unscaledTime < nextRefreshAt)
+            if (hudRoot == null) return;
+            if (Time.unscaledTime >= nextRefreshAt)
             {
-                return;
+                nextRefreshAt = Time.unscaledTime + 0.1f;
+                Refresh();
             }
-
-            nextRefreshAt = Time.unscaledTime + 0.1f;
-            Refresh();
+            if (banner != null && game.CurrentState == GameState.Playing)
+                banner.alpha = Mathf.Clamp01((waveBannerUntil - Time.time) / 0.4f);
         }
 
-        private void BuildHud()
+        private void BuildHud(Font font)
         {
-            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (font == null)
-            {
-                Debug.LogError("The built-in UI font is unavailable.", this);
-                enabled = false;
-                return;
-            }
+            hudRoot = ArenaTheme.CanvasRoot("Survival Arena HUD", 100);
+            var layer = ArenaTheme.Rect(hudRoot.transform, "Gameplay", ArenaTheme.Center,
+                ArenaTheme.Center, Vector2.zero, Vector2.zero);
+            ArenaTheme.Stretch(layer);
+            hud = layer.gameObject;
 
-            hudRoot = new GameObject("Prototype HUD", typeof(RectTransform), typeof(Canvas),
-                typeof(CanvasScaler), typeof(GraphicRaycaster));
-            Canvas canvas = hudRoot.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100;
-            CanvasScaler scaler = hudRoot.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            var health = ArenaTheme.Panel(layer, "Health", new Vector2(0f, 1f),
+                new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(280f, 92f));
+            ArenaTheme.Label(health, font, "HEALTH", 16, ArenaTheme.Gold,
+                new Vector2(-5f, 24f), new Vector2(246f, 25f), TextAnchor.MiddleLeft, FontStyle.Bold);
+            var bar = ArenaTheme.Rect(health, "Health Track", ArenaTheme.Center, ArenaTheme.Center,
+                new Vector2(0f, -13f), new Vector2(246f, 30f));
+            ArenaTheme.Fill(bar, new Color32(67, 30, 33, 255));
+            var fill = ArenaTheme.Rect(bar, "Health Fill", ArenaTheme.Center, ArenaTheme.Center,
+                Vector2.zero, Vector2.zero);
+            ArenaTheme.Stretch(fill);
+            healthFill = ArenaTheme.Fill(fill, ArenaTheme.Health);
+            healthText = ArenaTheme.Label(bar, font, "", 18, Color.white, Vector2.zero,
+                new Vector2(240f, 29f), style: FontStyle.Bold);
+            var outline = healthText.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
 
-            RawImage panel = Image(hudRoot.transform, "Status Panel",
-                new Color(0.025f, 0.04f, 0.065f, 0.86f));
-            Place(panel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(20f, -20f), new Vector2(470f, 325f));
+            var wave = ArenaTheme.Panel(layer, "Wave", new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(240f, 92f));
+            waveText = ArenaTheme.Label(wave, font, "", 29, ArenaTheme.Gold,
+                new Vector2(0f, 16f), new Vector2(230f, 43f), style: FontStyle.Bold);
+            enemyText = ArenaTheme.Label(wave, font, "", 15, ArenaTheme.Text,
+                new Vector2(0f, -21f), new Vector2(230f, 35f));
 
-            Text title = Label(panel.transform, "Title", font, 27, FontStyle.Bold,
-                TextAnchor.MiddleLeft);
-            Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(18f, -14f), new Vector2(435f, 38f));
-            title.text = "SURVIVAL ARENA";
+            var points = ArenaTheme.Panel(layer, "Score", Vector2.one, Vector2.one,
+                new Vector2(-20f, -20f), new Vector2(230f, 112f));
+            ArenaTheme.Label(points, font, "SCORE", 15, ArenaTheme.Gold,
+                new Vector2(0f, 35f), new Vector2(210f, 22f));
+            scoreText = ArenaTheme.Label(points, font, "", 32, ArenaTheme.Text,
+                new Vector2(0f, 4f), new Vector2(212f, 43f), style: FontStyle.Bold);
+            bestText = ArenaTheme.Label(points, font, "", 15, ArenaTheme.Muted,
+                new Vector2(0f, -34f), new Vector2(212f, 24f));
 
-            Text healthLabel = Label(panel.transform, "Health Label", font, 22,
-                FontStyle.Normal, TextAnchor.MiddleLeft);
-            Place(healthLabel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(18f, -59f), new Vector2(430f, 30f));
-            healthLabel.text = "PLAYER HEALTH";
+            var notice = ArenaTheme.Panel(layer, "Wave Announcement", new Vector2(0.5f, 0.72f),
+                ArenaTheme.Center, Vector2.zero, new Vector2(420f, 66f));
+            bannerText = ArenaTheme.Label(notice, font, "", 25, ArenaTheme.Gold, Vector2.zero,
+                new Vector2(410f, 60f), style: FontStyle.Bold);
+            banner = notice.parent.gameObject.AddComponent<CanvasGroup>();
+            banner.interactable = false;
+            banner.blocksRaycasts = false;
 
-            RawImage border = Image(panel.transform, "Health Bar Border",
-                new Color(0.78f, 0.82f, 0.88f, 1f));
-            Place(border.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(18f, -94f), new Vector2(434f, 42f));
-            RawImage bar = Image(border.transform, "Health Bar Background",
-                new Color(0.12f, 0.15f, 0.18f, 1f));
-            Stretch(bar.rectTransform, 3f);
-            healthFill = Image(bar.transform, "Health Fill",
-                new Color(0.22f, 0.85f, 0.4f, 1f));
-            Stretch(healthFill.rectTransform, 0f);
-
-            healthText = Label(border.transform, "Health Value", font, 24,
-                FontStyle.Bold, TextAnchor.MiddleCenter);
-            Stretch(healthText.rectTransform, 0f);
-            Outline healthOutline = healthText.gameObject.AddComponent<Outline>();
-            healthOutline.effectColor = Color.black;
-            healthOutline.effectDistance = new Vector2(1.5f, -1.5f);
-
-            statsText = Label(panel.transform, "Run Statistics", font, 23,
-                FontStyle.Normal, TextAnchor.UpperLeft);
-            statsText.lineSpacing = 1.12f;
-            Place(statsText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(0f, 1f), new Vector2(18f, -155f), new Vector2(438f, 162f));
+            var hint = ArenaTheme.Rect(layer, "Controls", new Vector2(0.5f, 0f),
+                new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(920f, 30f));
+            ArenaTheme.Fill(hint, new Color(0.04f, 0.05f, 0.07f, 0.75f));
+            ArenaTheme.Label(hint, font, "WASD Move   /   Shift Sprint   /   Space Jump   /   LMB Attack   /   Esc Pause",
+                15, ArenaTheme.Text, Vector2.zero, new Vector2(910f, 28f));
 
             if (EventSystem.current == null && FindFirstObjectByType<EventSystem>() == null)
-            {
                 ownedEventSystem = new GameObject("Arena EventSystem", typeof(EventSystem),
                     typeof(InputSystemUIInputModule));
-            }
 
-            RawImage paused = Image(hudRoot.transform, "Pause Panel", new Color(0.025f, 0.04f, 0.065f, 0.97f));
-            Place(paused.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 390f));
-            pausePanel = paused.gameObject;
-            Text pauseTitle = Label(paused.transform, "Pause Title", font, 40, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Place(pauseTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(400f, 60f));
-            pauseTitle.text = "PAUSED";
-            AddButton(paused.transform, font, "RESUME", -100f, game.Resume);
-            AddButton(paused.transform, font, "RESTART", -180f, game.RestartGame);
-            AddButton(paused.transform, font, "MAIN MENU", -260f, game.ReturnToMainMenu);
+            var paused = Modal(font, "Pause", "PAUSED", new Vector2(460f, 380f));
+            pausePanel = paused.parent.parent.gameObject;
+            ArenaTheme.Label(paused, font, "Take a moment, warrior.", 19, ArenaTheme.Muted,
+                new Vector2(0f, 86f), new Vector2(420f, 30f));
+            ArenaTheme.Button(paused, font, "RESUME", 20f, game.Resume, true);
+            ArenaTheme.Button(paused, font, "RESTART", -48f, game.RestartGame);
+            ArenaTheme.Button(paused, font, "MAIN MENU", -116f, game.ReturnToMainMenu);
             pausePanel.SetActive(false);
 
-            RawImage finalPanel = Image(hudRoot.transform, "Game Over Panel",
-                new Color(0.025f, 0.04f, 0.065f, 0.9f));
-            Place(finalPanel.rectTransform, new Vector2(0.5f, 0.5f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(520f, 400f));
-            gameOverText = Label(finalPanel.transform, "Final Score", font, 36,
-                FontStyle.Bold, TextAnchor.MiddleCenter);
-            Place(gameOverText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(490f, 190f));
-            gameOverText.fontSize = 30;
-            AddButton(finalPanel.transform, font, "PLAY AGAIN", -220f, game.RestartGame);
-            AddButton(finalPanel.transform, font, "MAIN MENU", -300f, game.ReturnToMainMenu);
-            finalPanel.gameObject.SetActive(false);
+            var over = Modal(font, "Game Over", "GAME OVER", new Vector2(520f, 470f));
+            finalPanel = over.parent.parent.gameObject;
+            finalWave = ArenaTheme.Label(over, font, "", 20, ArenaTheme.Muted,
+                new Vector2(0f, 120f), new Vector2(480f, 30f));
+            finalScore = ArenaTheme.Label(over, font, "", 46, ArenaTheme.Gold,
+                new Vector2(0f, 61f), new Vector2(480f, 76f), style: FontStyle.Bold);
+            finalBest = ArenaTheme.Label(over, font, "", 18, ArenaTheme.Text,
+                new Vector2(0f, 11f), new Vector2(480f, 30f));
+            recordText = ArenaTheme.Label(over, font, "", 18, ArenaTheme.Gold,
+                new Vector2(0f, -25f), new Vector2(480f, 30f), style: FontStyle.Bold);
+            ArenaTheme.Button(over, font, "PLAY AGAIN", -101f, game.RestartGame, true);
+            ArenaTheme.Button(over, font, "MAIN MENU", -169f, game.ReturnToMainMenu);
+            finalPanel.SetActive(false);
+        }
+
+        private RectTransform Modal(Font font, string name, string title, Vector2 size)
+        {
+            var shade = ArenaTheme.Rect(hudRoot.transform, name + " Overlay", ArenaTheme.Center,
+                ArenaTheme.Center, Vector2.zero, Vector2.zero);
+            ArenaTheme.Stretch(shade);
+            ArenaTheme.Fill(shade, new Color(0.02f, 0.025f, 0.04f, 0.76f), true);
+            var panel = ArenaTheme.Panel(shade, name, ArenaTheme.Center, ArenaTheme.Center, Vector2.zero, size);
+            ArenaTheme.Label(panel, font, title, 39, ArenaTheme.Gold,
+                new Vector2(0f, size.y * 0.5f - 54f), new Vector2(size.x - 30f, 65f),
+                style: FontStyle.Bold);
+            return panel;
         }
 
         private void Refresh()
         {
-            if (healthText == null || statsText == null)
-            {
-                return;
-            }
-
-            float fraction = playerHealth.MaximumHealth > 0f
-                ? Mathf.Clamp01(playerHealth.CurrentHealth / playerHealth.MaximumHealth) : 0f;
+            if (healthText == null) return;
+            float fraction = Mathf.Clamp01(playerHealth.CurrentHealth / playerHealth.MaximumHealth);
             healthFill.rectTransform.anchorMax = new Vector2(fraction, 1f);
-            healthFill.color = fraction <= 0.3f
-                ? new Color(0.9f, 0.22f, 0.2f, 1f)
-                : new Color(0.22f, 0.85f, 0.4f, 1f);
-            SetText(healthText,
-                $"{playerHealth.CurrentHealth:0} / {playerHealth.MaximumHealth:0}");
+            healthFill.color = fraction <= 0.3f ? new Color32(235, 64, 50, 255) : ArenaTheme.Health;
+            ArenaTheme.Set(healthText, $"{playerHealth.CurrentHealth:0} / {playerHealth.MaximumHealth:0}");
+            ArenaTheme.Set(waveText, $"WAVE {waves.CurrentWave:00}");
+            ArenaTheme.Set(enemyText, $"{waves.RemainingEnemies} ENEMIES LEFT");
+            ArenaTheme.Set(scoreText, score.CurrentScore.ToString("N0"));
+            ArenaTheme.Set(bestText, $"BEST  {score.HighScore:N0}");
 
-            string details = $"State: {game.CurrentState}     Wave: {waves.CurrentWave}\n" +
-                $"Alive: {waves.LivingEnemies}     To spawn: {waves.RemainingToSpawn}\n" +
-                $"Score: {score.CurrentScore}\nBest: {score.HighScore}";
-            if (game.CurrentState == GameState.Intermission ||
-                game.CurrentState == GameState.Paused && waves.IntermissionRemaining > 0f)
+            var state = game.CurrentState;
+            if (waves.CurrentWave != previousWave && waves.CurrentWave > 0)
             {
-                details += $"\nNext wave: {waves.IntermissionRemaining:0.0}s";
+                previousWave = waves.CurrentWave;
+                waveBannerUntil = Time.time + 1.8f;
+            }
+            if (state == GameState.Intermission)
+            {
+                banner.alpha = 1f;
+                ArenaTheme.Set(bannerText, $"WAVE CLEARED  /  NEXT IN {Mathf.CeilToInt(waves.IntermissionRemaining)}s");
+            }
+            else
+            {
+                ArenaTheme.Set(bannerText, $"WAVE {waves.CurrentWave:00}  /  FIGHT!");
+                banner.alpha = Mathf.Clamp01((waveBannerUntil - Time.time) / 0.4f);
             }
 
-            SetText(statsText, details);
-            pausePanel.SetActive(game.CurrentState == GameState.Paused);
-            bool gameOver = game.CurrentState == GameState.GameOver;
-            GameObject finalPanel = gameOverText.transform.parent.gameObject;
-            if (finalPanel.activeSelf != gameOver)
+            bool paused = state == GameState.Paused;
+            bool over = state == GameState.GameOver;
+            hud.SetActive(!paused && !over);
+            pausePanel.SetActive(paused);
+            finalPanel.SetActive(over);
+            if (over)
             {
-                finalPanel.SetActive(gameOver);
+                // CurrentWave is the wave reached, not necessarily completed.
+                ArenaTheme.Set(finalWave, $"WAVE REACHED  {waves.CurrentWave:00}");
+                ArenaTheme.Set(finalScore, score.CurrentScore.ToString("N0"));
+                ArenaTheme.Set(finalBest, $"FINAL SCORE  /  BEST {score.HighScore:N0}");
+                ArenaTheme.Set(recordText, score.CurrentScore > startingBest ? "NEW PERSONAL BEST" : "");
             }
-
-            if (gameOver)
-            {
-                SetText(gameOverText, $"GAME OVER\nWAVE {waves.CurrentWave}\nFINAL SCORE: {score.CurrentScore}\nBEST: {score.HighScore}");
-            }
-        }
-
-        private static void AddButton(Transform parent, Font font, string caption, float y,
-            UnityEngine.Events.UnityAction action)
-        {
-            GameObject child = new GameObject(caption, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(Button));
-            child.transform.SetParent(parent, false);
-            var background = child.GetComponent<UnityEngine.UI.Image>();
-            background.color = new Color(0.72f, 0.53f, 0.24f, 1f);
-            Place(background.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(340f, 60f));
-            Button button = child.GetComponent<Button>();
-            button.targetGraphic = background;
-            button.onClick.AddListener(action);
-            Text label = Label(child.transform, "Label", font, 26, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Stretch(label.rectTransform, 0f);
-            label.text = caption;
-            label.color = Color.black;
-        }
-
-        private static void SetText(Text label, string value)
-        {
-            if (label.text != value)
-            {
-                label.text = value;
-            }
-        }
-
-        private static RawImage Image(Transform parent, string name, Color color)
-        {
-            GameObject child = new GameObject(name, typeof(RectTransform), typeof(RawImage));
-            child.transform.SetParent(parent, false);
-            RawImage image = child.GetComponent<RawImage>();
-            image.texture = Texture2D.whiteTexture;
-            image.color = color;
-            image.raycastTarget = false;
-            return image;
-        }
-
-        private static Text Label(Transform parent, string name, Font font, int size,
-            FontStyle style, TextAnchor alignment)
-        {
-            GameObject child = new GameObject(name, typeof(RectTransform), typeof(Text));
-            child.transform.SetParent(parent, false);
-            Text label = child.GetComponent<Text>();
-            label.font = font;
-            label.fontSize = size;
-            label.fontStyle = style;
-            label.alignment = alignment;
-            label.color = Color.white;
-            label.raycastTarget = false;
-            label.horizontalOverflow = HorizontalWrapMode.Wrap;
-            label.verticalOverflow = VerticalWrapMode.Overflow;
-            return label;
-        }
-
-        private static void Place(RectTransform rect, Vector2 min, Vector2 max,
-            Vector2 pivot, Vector2 position, Vector2 size)
-        {
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.pivot = pivot;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-        }
-
-        private static void Stretch(RectTransform rect, float inset)
-        {
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = new Vector2(inset, inset);
-            rect.offsetMax = new Vector2(-inset, -inset);
         }
 
         private void OnDestroy()
         {
             if (ownedEventSystem != null) Destroy(ownedEventSystem);
-            if (hudRoot != null)
-            {
-                Destroy(hudRoot);
-            }
+            if (hudRoot != null) Destroy(hudRoot);
         }
 
         private void OnEnable()
         {
-            if (hudRoot != null)
-            {
-                hudRoot.SetActive(true);
-            }
+            if (hudRoot != null) hudRoot.SetActive(true);
         }
 
         private void OnDisable()
         {
-            if (hudRoot != null)
-            {
-                hudRoot.SetActive(false);
-            }
+            if (hudRoot != null) hudRoot.SetActive(false);
         }
     }
 }
