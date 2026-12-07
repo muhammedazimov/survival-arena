@@ -169,6 +169,12 @@ namespace SurvivalArena.Core
                 return;
             }
 
+            if (!Application.CanStreamedLevelBeLoaded("MainMenu"))
+            {
+                Debug.LogError("MainMenu is missing. Run Setup Main Menu in the Editor.", this);
+                return;
+            }
+
             waves.StopRun();
             score.FinishRun();
             Time.timeScale = 1f;
