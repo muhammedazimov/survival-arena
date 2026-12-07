@@ -19,7 +19,7 @@ Survival Arena is a 3D survival arena game and portfolio project for the Darkthe
 
 ## Development status
 
-Phase 2: player movement, camera, and gameplay input are implemented. Run the Editor arena builder to generate the playable graybox scene. The existing Unity template assets and sample scene remain in place.
+Phase 2: the graybox arena, player movement, camera, and gameplay input are implemented and Play Mode tested. Phase 3 NavMesh-based enemy pursuit and editor navigation setup are implemented and Play Mode tested. The existing Unity template assets and sample scene remain in place.
 
 ## Project setup
 
@@ -28,6 +28,11 @@ Phase 2: player movement, camera, and gameplay input are implemented. Run the Ed
 3. Let Unity import assets and resolve the packages in `Packages/manifest.json`.
 4. In Unity, choose **Tools > Survival Arena > Build Prototype Arena** to generate `Assets/_Project/Scenes/Arena.unity` if it does not exist yet.
 5. Open `Arena.unity` and enter Play Mode to try the movement and camera prototype.
+6. In Unity, choose **Tools > Survival Arena > Setup Enemy Navigation** to create a baked NavMesh, the reusable Grunt prefab, and three test enemies in the existing Arena scene. Run this in Edit Mode; the command reuses existing assets and preserves the scene's player and camera setup.
+
+## Enemy prototype
+
+`EnemyController` pursues an explicitly assigned player target with a `NavMeshAgent`. The setup command configures an Arena `NavMeshSurface` from ground, walls, and obstacles, marks obstacle and wall tops nonwalkable, and saves baked navigation data. Combat, health, waves, and scoring are planned for later phases.
 
 ## Known issues
 
