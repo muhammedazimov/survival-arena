@@ -18,6 +18,8 @@ namespace SurvivalArena.Enemies
         private float nextAttackAt;
         private bool attacking;
 
+        public event System.Action<float> AttackPerformed;
+
         private void Awake()
         {
             health = GetComponent<Health>();
@@ -56,6 +58,7 @@ namespace SurvivalArena.Enemies
             if (Time.time >= nextAttackAt)
             {
                 nextAttackAt = Time.time + cooldown;
+                AttackPerformed?.Invoke(cooldown);
                 target.TakeDamage(damage);
             }
         }
