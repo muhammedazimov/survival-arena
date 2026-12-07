@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,13 +16,15 @@ namespace SurvivalArena.Player
         private InputAction releaseCursorAction;
         private InputAction captureCursorAction;
         private InputAction attackAction;
+        private bool gameplayBlocked;
+        public event Action PauseRequested;
         private bool jumpRequested;
         private bool attackRequested;
         private int cursorCapturedFrame = -1;
 
-        public Vector2 Move => IsCursorCaptured ? moveAction.ReadValue<Vector2>() : Vector2.zero;
-        public Vector2 Look => IsCursorCaptured ? lookAction.ReadValue<Vector2>() : Vector2.zero;
-        public bool IsSprinting => IsCursorCaptured && sprintAction.IsPressed();
+        public Vector2 Move => !gameplayBlocked && IsCursorCaptured ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+        public Vector2 Look => !gameplayBlocked && IsCursorCaptured ? lookAction.ReadValue<Vector2>() : Vector2.zero;
+        public bool IsSprinting => !gameplayBlocked && IsCursorCaptured && sprintAction.IsPressed();
         public bool IsCursorCaptured => Cursor.lockState == CursorLockMode.Locked;
 
         private void OnEnable()
@@ -75,7 +78,7 @@ namespace SurvivalArena.Player
 
         public bool ConsumeAttack()
         {
-            bool requested = attackRequested && IsCursorCaptured && cursorCapturedFrame != Time.frameCount;
+            bool requested = !gameplayBlocked && attackRequested && IsCursorCaptured && cursorCapturedFrame != Time.frameCount;
             attackRequested = false;
             return requested;
         }
@@ -88,17 +91,33 @@ namespace SurvivalArena.Player
 
         private void OnJump(InputAction.CallbackContext context)
         {
-            if (IsCursorCaptured)
+            if (!gameplayBlocked && IsCursorCaptured)
             {
                 jumpRequested = true;
             }
         }
 
-        private void OnReleaseCursor(InputAction.CallbackContext context) => ReleaseCursor();
+        private void OnReleaseCursor(InputAction.CallbackContext context)
+        {
+            if (PauseRequested != null) PauseRequested.Invoke();
+            else ReleaseCursor();
+        }
+
+        public void SetGameplayBlocked(bool blocked)
+        {
+            gameplayBlocked = blocked;
+            ClearBufferedActions();
+            if (blocked) ReleaseCursor();
+            else
+            {
+                cursorCapturedFrame = Time.frameCount;
+                CaptureCursor();
+            }
+        }
 
         private void OnCaptureCursor(InputAction.CallbackContext context)
         {
-            if (!IsCursorCaptured)
+            if (!gameplayBlocked && !IsCursorCaptured)
             {
                 cursorCapturedFrame = Time.frameCount;
                 attackRequested = false;
@@ -108,7 +127,7 @@ namespace SurvivalArena.Player
 
         private void OnAttack(InputAction.CallbackContext context)
         {
-            if (IsCursorCaptured && cursorCapturedFrame != Time.frameCount)
+            if (!gameplayBlocked && IsCursorCaptured && cursorCapturedFrame != Time.frameCount)
             {
                 attackRequested = true;
             }
