@@ -30,6 +30,7 @@ namespace SurvivalArena.Core
 
         private void OnEnable()
         {
+            playerInput.PauseRequested += TogglePause;
             playerHealth.OnDeath += HandlePlayerDeath;
             waves.OnWaveCompleted += HandleWaveCompleted;
             waves.OnIntermissionFinished += HandleIntermissionFinished;
@@ -49,6 +50,7 @@ namespace SurvivalArena.Core
 
         private void OnDisable()
         {
+            playerInput.PauseRequested -= TogglePause;
             playerHealth.OnDeath -= HandlePlayerDeath;
             waves.OnWaveCompleted -= HandleWaveCompleted;
             waves.OnIntermissionFinished -= HandleIntermissionFinished;
@@ -86,6 +88,12 @@ namespace SurvivalArena.Core
             EndGame();
         }
 
+        private void TogglePause()
+        {
+            if (currentState == GameState.Paused) Resume();
+            else Pause();
+        }
+
         public void Pause()
         {
             if (currentState != GameState.Playing && currentState != GameState.Intermission)
@@ -94,7 +102,7 @@ namespace SurvivalArena.Core
             }
 
             stateBeforePause = currentState;
-            playerInput.ClearBufferedActions();
+            playerInput.SetGameplayBlocked(true);
             playerController.enabled = false;
             playerCombat.enabled = false;
             waves.SetPaused(true);
@@ -111,7 +119,7 @@ namespace SurvivalArena.Core
 
             Time.timeScale = 1f;
             waves.SetPaused(false);
-            playerInput.ClearBufferedActions();
+            playerInput.SetGameplayBlocked(false);
             if (playerHealth.IsAlive)
             {
                 playerController.enabled = true;
@@ -143,13 +151,28 @@ namespace SurvivalArena.Core
 
         public void RestartGame()
         {
-            if (currentState != GameState.GameOver)
+            if (currentState != GameState.GameOver && currentState != GameState.Paused)
             {
                 return;
             }
 
+            waves.StopRun();
+            score.FinishRun();
             Time.timeScale = 1f;
             SceneManager.LoadScene(gameObject.scene.name);
+        }
+
+        public void ReturnToMainMenu()
+        {
+            if (currentState != GameState.GameOver && currentState != GameState.Paused)
+            {
+                return;
+            }
+
+            waves.StopRun();
+            score.FinishRun();
+            Time.timeScale = 1f;
+            SceneManager.LoadScene("MainMenu");
         }
 
         private void ChangeState(GameState next)
