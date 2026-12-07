@@ -55,7 +55,6 @@ namespace SurvivalArena.Player
             attackAction.performed += OnAttack;
             gameplayMap.Enable();
 #if UNITY_WEBGL && !UNITY_EDITOR
-            UnityEngine.WebGLInput._stickyCursorLock = false;
             ReleaseCursor();
             ArenaPointerCapture(1);
 #else
