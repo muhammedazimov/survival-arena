@@ -25,6 +25,11 @@ namespace SurvivalArena.Combat
             public float duration;
             public bool active;
             public Color color;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            public Image[] sparks;
+            public Vector3 impact;
+            public Color sparkColor;
+#endif
         }
 
         private Slot[] slots;
@@ -95,6 +100,21 @@ namespace SurvivalArena.Combat
                 rect.sizeDelta = new Vector2(150f, 50f);
                 labelObject.SetActive(false);
                 slots[i] = new Slot { particles = particles, label = label, rect = rect };
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // Screen-space sparks bypass HDR/post-processing on the Web player.
+                slots[i].sparks = new Image[8];
+                for (int j = 0; j < slots[i].sparks.Length; j++)
+                {
+                    var sparkObject = new GameObject("Impact Spark", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                    sparkObject.transform.SetParent(canvasRect, false);
+                    var spark = sparkObject.GetComponent<Image>();
+                    spark.raycastTarget = false;
+                    spark.rectTransform.anchorMin = spark.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                    spark.rectTransform.sizeDelta = new Vector2(5f, 9f);
+                    sparkObject.SetActive(false);
+                    slots[i].sparks[j] = spark;
+                }
+#endif
             }
         }
 
@@ -111,6 +131,9 @@ namespace SurvivalArena.Combat
             {
                 slot.active = false;
                 slot.label.gameObject.SetActive(false);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                foreach (var spark in slot.sparks) spark.gameObject.SetActive(false);
+#endif
                 slot.particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
         }
@@ -146,10 +169,42 @@ namespace SurvivalArena.Combat
             var main = slot.particles.main;
             main.startColor = isPlayer ? new Color(1f, 0.2f, 0.12f) :
                 killed ? new Color(0.75f, 0.82f, 1f) : new Color(1f, 0.68f, 0.18f);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            slot.impact = center;
+            slot.sparkColor = isPlayer ? new Color(1f, 0.24f, 0.16f) :
+                killed ? new Color(0.65f, 0.8f, 1f) : new Color(1f, 0.67f, 0.2f);
+            foreach (var spark in slot.sparks) spark.gameObject.SetActive(false);
+#else
             slot.particles.Play();
             slot.particles.Emit(killed ? 24 : 12);
+#endif
             if (followCamera != null) followCamera.PlayHitShake(isPlayer ? 1.1f : 0.45f, 0.12f);
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        private void UpdateWebSparks(Slot slot)
+        {
+            float t = (Time.time - slot.started) / 0.28f;
+            Vector3 screen = viewCamera.WorldToScreenPoint(slot.impact);
+            bool visible = t < 1f && screen.z > 0f && screen.x >= 0f && screen.x <= Screen.width &&
+                screen.y >= 0f && screen.y <= Screen.height;
+            Vector2 center = Vector2.zero;
+            visible = visible && RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out center);
+            for (int i = 0; i < slot.sparks.Length; i++)
+            {
+                var spark = slot.sparks[i];
+                spark.gameObject.SetActive(visible);
+                if (!visible) continue;
+                float angle = i * Mathf.PI * 2f / slot.sparks.Length;
+                Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                spark.rectTransform.anchoredPosition = center + direction * Mathf.Lerp(5f, 42f, t);
+                spark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg - 90f);
+                Color color = slot.sparkColor;
+                color.a = 1f - t;
+                spark.color = color;
+            }
+        }
+#endif
 
         private void LateUpdate()
         {
@@ -158,6 +213,9 @@ namespace SurvivalArena.Combat
             {
                 if (!slot.active) continue;
                 float t = (Time.time - slot.started) / slot.duration;
+ #if UNITY_WEBGL && !UNITY_EDITOR
+                UpdateWebSparks(slot);
+#endif
                 if (t >= 1f)
                 {
                     slot.active = false;
