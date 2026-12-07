@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SurvivalArena.Player
 {
+    [DefaultExecutionOrder(-100)]
     [RequireComponent(typeof(Camera))]
     public sealed class ThirdPersonCamera : MonoBehaviour
     {
@@ -34,13 +35,12 @@ namespace SurvivalArena.Player
             shakeUntil = Time.time + duration;
         }
 
-        private void LateUpdate()
-        {
-            if (target == null)
-            {
-                return;
-            }
+        // Unshaken horizontal aim is shared by movement and melee.
+        public Vector3 AimForward => Quaternion.Euler(0f, initialized ? yaw : transform.eulerAngles.y, 0f) * Vector3.forward;
 
+        private void Update()
+        {
+            if (target == null) return;
             if (!initialized)
             {
                 smoothedPivot = target.position + Vector3.up * targetHeight;
@@ -52,7 +52,11 @@ namespace SurvivalArena.Player
             Vector2 look = input != null && input.isActiveAndEnabled ? input.Look : Vector2.zero;
             yaw += look.x * sensitivity;
             pitch = Mathf.Clamp(pitch - look.y * sensitivity, minPitch, maxPitch);
+        }
 
+        private void LateUpdate()
+        {
+            if (target == null || !initialized) return;
             Vector3 targetPivot = target.position + Vector3.up * targetHeight;
             smoothedPivot = Vector3.SmoothDamp(smoothedPivot, targetPivot,
                 ref pivotVelocity, followSmoothTime);

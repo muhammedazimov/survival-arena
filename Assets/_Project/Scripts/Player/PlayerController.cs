@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace SurvivalArena.Player
 {
+    [DefaultExecutionOrder(-50)]
     [RequireComponent(typeof(CharacterController), typeof(PlayerInputHandler))]
     public sealed class PlayerController : MonoBehaviour
     {
@@ -10,12 +11,27 @@ namespace SurvivalArena.Player
         [SerializeField, Min(0f)] private float sprintSpeed = 8f;
         [SerializeField, Min(0f)] private float jumpHeight = 1.5f;
         [SerializeField] private float gravity = -20f;
-        [SerializeField, Min(0f)] private float rotationSmoothTime = 0.1f;
 
         private CharacterController characterController;
         private PlayerInputHandler input;
         private float verticalVelocity;
-        private float rotationVelocity;
+        private ThirdPersonCamera aimCamera;
+
+        public Vector3 AimForward
+        {
+            get
+            {
+                if (aimCamera != null) return aimCamera.AimForward;
+                Vector3 forward = cameraTransform != null ? cameraTransform.forward : transform.forward;
+                forward.y = 0f;
+                return forward.sqrMagnitude > 0.0001f ? forward.normalized : transform.forward;
+            }
+        }
+
+        public void FaceAim()
+        {
+            transform.rotation = Quaternion.LookRotation(AimForward, Vector3.up);
+        }
 
         private void Awake()
         {
@@ -26,6 +42,7 @@ namespace SurvivalArena.Player
             {
                 cameraTransform = Camera.main.transform;
             }
+            if (cameraTransform != null) aimCamera = cameraTransform.GetComponent<ThirdPersonCamera>();
         }
 
         private void Update()
@@ -47,19 +64,13 @@ namespace SurvivalArena.Player
             }
 
             Vector2 moveInput = Vector2.ClampMagnitude(input.Move, 1f);
-            Vector3 forward = cameraTransform.forward;
-            forward.y = 0f;
-            forward.Normalize();
+            Vector3 forward = AimForward;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             Vector3 direction = right * moveInput.x + forward * moveInput.y;
 
-            if (direction.sqrMagnitude > 0.001f)
-            {
-                float targetAngle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
-                float angle = Mathf.SmoothDampAngle(transform.eulerAngles.y, targetAngle,
-                    ref rotationVelocity, rotationSmoothTime);
-                transform.rotation = Quaternion.Euler(0f, angle, 0f);
-            }
+            // Face the camera heading, never the movement vector. Backpedal and strafe
+            // without changing the direction of melee attacks.
+            if (input.IsCursorCaptured) FaceAim();
 
             float speed = input.IsSprinting ? sprintSpeed : walkSpeed;
             verticalVelocity += gravity * Time.deltaTime;

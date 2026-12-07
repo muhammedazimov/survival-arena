@@ -109,7 +109,7 @@ namespace SurvivalArena.Combat
             var hint = ArenaTheme.Rect(layer, "Controls", new Vector2(0.5f, 0f),
                 new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(920f, 30f));
             ArenaTheme.Fill(hint, new Color(0.04f, 0.05f, 0.07f, 0.75f));
-            ArenaTheme.Label(hint, font, "WASD Move   /   Shift Sprint   /   Space Jump   /   LMB Attack   /   Esc Pause",
+            ArenaTheme.Label(hint, font, "WASD Move / Mouse Aim / Shift Sprint / Space Jump / LMB Attack / Esc Pause",
                 15, ArenaTheme.Text, Vector2.zero, new Vector2(910f, 28f));
 
             if (EventSystem.current == null && FindFirstObjectByType<EventSystem>() == null)

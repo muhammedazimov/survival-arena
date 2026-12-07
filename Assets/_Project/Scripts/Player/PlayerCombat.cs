@@ -21,6 +21,8 @@ namespace SurvivalArena.Player
         private Collider[] overlaps = new Collider[32];
         private PlayerInputHandler input;
         private Health health;
+        private PlayerController movement;
+        private Quaternion slashRotation;
         private MeshRenderer indicator;
         private Mesh indicatorMesh;
         private MaterialPropertyBlock indicatorBlock;
@@ -35,6 +37,7 @@ namespace SurvivalArena.Player
         {
             input = GetComponent<PlayerInputHandler>();
             health = GetComponent<Health>();
+            movement = GetComponent<PlayerController>();
             if (indicatorMaterial != null)
             {
                 GameObject visual = new GameObject("Melee Indicator",
@@ -61,6 +64,7 @@ namespace SurvivalArena.Player
             }
             if (indicator != null && indicator.enabled)
             {
+                indicator.transform.rotation = slashRotation;
                 float t = Mathf.Clamp01((Time.time - indicatorShownAt) / Mathf.Max(0.01f, indicatorDuration));
                 indicatorBlock.SetColor("_BaseColor", Color.Lerp(new Color(1f, 0.9f, 0.45f),
                     new Color(0.9f, 0.24f, 0.035f), t));
@@ -73,6 +77,8 @@ namespace SurvivalArena.Player
             }
 
             nextAttackAt = Time.time + cooldown;
+            if (movement != null) movement.FaceAim();
+            slashRotation = transform.rotation;
             ShowIndicator();
             AttackPerformed?.Invoke(cooldown);
             Vector3 origin = transform.position;
@@ -130,6 +136,7 @@ namespace SurvivalArena.Player
                 return;
             }
 
+            indicator.transform.rotation = slashRotation;
             indicatorShownAt = Time.time;
             hideIndicatorAt = Time.time + indicatorDuration;
             indicator.enabled = true;

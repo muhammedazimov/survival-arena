@@ -65,7 +65,7 @@ namespace SurvivalArena.UI
             ArenaTheme.Label(guide, font, "HOW TO PLAY", 38, ArenaTheme.Gold,
                 new Vector2(0f, 249f), new Vector2(620f, 60f), style: FontStyle.Bold);
             ArenaTheme.Label(guide, font,
-                "WASD   /   Move\nMouse   /   Orbit camera\nLeft Shift   /   Sprint\nSpace   /   Jump\nLeft Click   /   Melee attack in your facing direction\nEscape   /   Pause or resume",
+                "WASD   /   Move, backpedal and strafe\nMouse   /   Aim and orbit camera\nLeft Shift   /   Sprint\nSpace   /   Jump\nLeft Click   /   Attack toward camera heading\nEscape   /   Pause or resume",
                 23, ArenaTheme.Text, new Vector2(0f, 75f), new Vector2(620f, 240f));
             ArenaTheme.Label(guide, font,
                 "Defeat every enemy to advance.\nEach wave gets harder. Recover 20 HP between waves.\nEarn 100 points per kill and a wave bonus.",
