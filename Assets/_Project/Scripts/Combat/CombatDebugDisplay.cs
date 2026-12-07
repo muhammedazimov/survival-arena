@@ -2,6 +2,8 @@ using SurvivalArena.Core;
 using SurvivalArena.Systems;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace SurvivalArena.Combat
 {
@@ -18,6 +20,8 @@ namespace SurvivalArena.Combat
         private Text healthText;
         private Text statsText;
         private Text gameOverText;
+        private GameObject pausePanel;
+        private GameObject ownedEventSystem;
         private RawImage healthFill;
         private float nextRefreshAt;
 
@@ -57,7 +61,7 @@ namespace SurvivalArena.Combat
             }
 
             hudRoot = new GameObject("Prototype HUD", typeof(RectTransform), typeof(Canvas),
-                typeof(CanvasScaler));
+                typeof(CanvasScaler), typeof(GraphicRaycaster));
             Canvas canvas = hudRoot.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 100;
@@ -108,14 +112,35 @@ namespace SurvivalArena.Combat
             Place(statsText.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
                 new Vector2(0f, 1f), new Vector2(18f, -155f), new Vector2(438f, 162f));
 
+            if (EventSystem.current == null && FindFirstObjectByType<EventSystem>() == null)
+            {
+                ownedEventSystem = new GameObject("Arena EventSystem", typeof(EventSystem),
+                    typeof(InputSystemUIInputModule));
+            }
+
+            RawImage paused = Image(hudRoot.transform, "Pause Panel", new Color(0.025f, 0.04f, 0.065f, 0.97f));
+            Place(paused.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(440f, 320f));
+            pausePanel = paused.gameObject;
+            Text pauseTitle = Label(paused.transform, "Pause Title", font, 40, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Place(pauseTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(400f, 60f));
+            pauseTitle.text = "PAUSED";
+            AddButton(paused.transform, font, "RESUME", -100f, game.Resume);
+            AddButton(paused.transform, font, "RESTART", -180f, game.RestartGame);
+            pausePanel.SetActive(false);
+
             RawImage finalPanel = Image(hudRoot.transform, "Game Over Panel",
                 new Color(0.025f, 0.04f, 0.065f, 0.9f));
             Place(finalPanel.rectTransform, new Vector2(0.5f, 0.5f),
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(520f, 148f));
+                Vector2.zero, new Vector2(520f, 330f));
             gameOverText = Label(finalPanel.transform, "Final Score", font, 36,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
-            Stretch(gameOverText.rectTransform, 12f);
+            Place(gameOverText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(490f, 190f));
+            gameOverText.fontSize = 30;
+            AddButton(finalPanel.transform, font, "PLAY AGAIN", -220f, game.RestartGame);
             finalPanel.gameObject.SetActive(false);
         }
 
@@ -145,6 +170,7 @@ namespace SurvivalArena.Combat
             }
 
             SetText(statsText, details);
+            pausePanel.SetActive(game.CurrentState == GameState.Paused);
             bool gameOver = game.CurrentState == GameState.GameOver;
             GameObject finalPanel = gameOverText.transform.parent.gameObject;
             if (finalPanel.activeSelf != gameOver)
@@ -154,8 +180,26 @@ namespace SurvivalArena.Combat
 
             if (gameOver)
             {
-                SetText(gameOverText, $"GAME OVER\nFINAL SCORE: {score.CurrentScore}");
+                SetText(gameOverText, $"GAME OVER\nWAVE {waves.CurrentWave}\nFINAL SCORE: {score.CurrentScore}\nBEST: {score.HighScore}");
             }
+        }
+
+        private static void AddButton(Transform parent, Font font, string caption, float y,
+            UnityEngine.Events.UnityAction action)
+        {
+            GameObject child = new GameObject(caption, typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(Button));
+            child.transform.SetParent(parent, false);
+            var background = child.GetComponent<UnityEngine.UI.Image>();
+            background.color = new Color(0.72f, 0.53f, 0.24f, 1f);
+            Place(background.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(340f, 60f));
+            Button button = child.GetComponent<Button>();
+            button.targetGraphic = background;
+            button.onClick.AddListener(action);
+            Text label = Label(child.transform, "Label", font, 26, FontStyle.Bold, TextAnchor.MiddleCenter);
+            Stretch(label.rectTransform, 0f);
+            label.text = caption;
+            label.color = Color.black;
         }
 
         private static void SetText(Text label, string value)
@@ -214,6 +258,7 @@ namespace SurvivalArena.Combat
 
         private void OnDestroy()
         {
+            if (ownedEventSystem != null) Destroy(ownedEventSystem);
             if (hudRoot != null)
             {
                 Destroy(hudRoot);
