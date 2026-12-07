@@ -19,13 +19,14 @@ namespace SurvivalArena.Systems
         private bool runActive;
         private bool finalized;
 
+        public static int SavedHighScore => Math.Max(0, PlayerPrefs.GetInt(HighScoreKey, 0));
         public int CurrentScore { get; private set; }
         public int HighScore => Math.Max(storedHighScore, CurrentScore);
         public event Action<int, int> OnScoreChanged;
 
         private void Awake()
         {
-            storedHighScore = Math.Max(0, PlayerPrefs.GetInt(HighScoreKey, 0));
+            storedHighScore = SavedHighScore;
         }
 
         private void OnEnable()
