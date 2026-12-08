@@ -116,3 +116,6 @@ InitTestScene*.unity*
 
 # Unity Burst generated build artifacts
 /Data/
+
+# Local development instructions
+/AGENTS.md
