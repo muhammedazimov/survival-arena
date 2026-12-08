@@ -6,6 +6,14 @@ A third-person survival game set in a medieval dungeon. Fight increasingly diffi
 
 Version 0.1.0 | Unity 6.6 | C# | Single-player
 
+## Screenshots
+
+![Survival Arena gameplay](docs/screenshots/gameplay.jpg)
+
+| Main menu | Game over |
+| --- | --- |
+| ![Main menu](docs/screenshots/main-menu.jpg) | ![Game over](docs/screenshots/game-over.jpg) |
+
 ## Gameplay
 
 - Camera-relative movement, sprinting, jumping and directional melee combat.
