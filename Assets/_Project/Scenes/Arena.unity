@@ -22981,7 +22981,6 @@ MonoBehaviour:
   sprintSpeed: 8
   jumpHeight: 1.5
   gravity: -20
-  rotationSmoothTime: 0.1
 --- !u!143 &1121262371
 CharacterController:
   m_ObjectHideFlags: 0
