@@ -1,51 +1,131 @@
 # Survival Arena
 
-Survival Arena is a 3D survival arena game and portfolio project for the Darktheme Studios Game Developer/Producer Accelerator program. The arena, player movement, camera, enemy pursuit, and melee combat are playable. The wave and scoring systems are playable.
+A third-person survival game set in a medieval dungeon. Fight increasingly difficult waves of skeleton warriors, manage your health and try to beat your personal best.
 
-## Technology stack
+**[Play in your browser on itch.io](https://muhammedazimov.itch.io/survival-arena)**
 
-- Unity 6.6 (6000.6.12f1) and C#
+Version 0.1.0 | Unity 6.6 | C# | Single-player
+
+## Gameplay
+
+- Camera-relative movement, sprinting, jumping and directional melee combat.
+- Skeleton enemies that navigate the arena, pursue the player and attack within range.
+- Endless waves with increasing enemy health, damage and movement speed.
+- Score tracking, wave completion bonuses and a locally saved high score.
+- Animated characters, dungeon lighting, attack effects, damage numbers and camera feedback.
+- Main menu, in-game HUD, pause, restart and game-over screens.
+
+The first wave contains three enemies. Each subsequent wave adds two, with a limit of 30 living enemies at once. Each kill awards 100 points; completing wave n awards 250 × n points and restores up to 20 HP. Waves are separated by a five-second intermission.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| W / A / S / D | Move, strafe and backpedal |
+| Mouse | Aim and orbit the camera |
+| Left Shift | Sprint |
+| Space | Jump |
+| Left mouse button | Melee attack toward camera heading |
+| Escape | Pause / resume |
+
+In the browser, click the game canvas to capture the pointer when prompted. A keyboard and mouse are recommended.
+
+## Technical design
+
+The project uses modular MonoBehaviour components grouped by responsibility. C# events connect health, damage, scoring and game-state changes without putting all gameplay logic into a single controller.
+
+| System | Implementation |
+| --- | --- |
+| Player | `PlayerController`, `PlayerInputHandler`, `ThirdPersonCamera` |
+| Combat | `Health`, `IDamageable`, `PlayerCombat`, `EnemyCombat` |
+| Enemy AI | `EnemyController`, NavMeshAgent, baked navigation |
+| Survival loop | `GameManager`, `GameState`, `WaveManager`, `EnemySpawner` |
+| Progression | `ScoreManager`, PlayerPrefs |
+| Presentation | Animation controllers, `CombatEffects`, `CombatDebugDisplay`, `MainMenuController` |
+
+Melee attacks use a range and frontal angle check with line-of-sight validation, allowing multiple enemies to be hit in one swing. Movement and attack heading are independent, allowing the player to retreat while facing enemies. Combat feedback uses pooled effects and damage numbers. WebGL uses a JavaScript bridge for browser pointer capture and a screen-space impact effect to avoid excessive bloom.
+
+## Technology
+
+- Unity 6.6 (6000.6.12f1)
+- C#
 - Universal Render Pipeline (URP)
-- Target platforms: macOS and WebGL
+- Unity Input System
+- AI Navigation / NavMesh
+- Unity UI (uGUI)
+- WebGL / JavaScript interop
 
-## Planned gameplay
+## Project structure
 
-- Third-person player movement and camera control
-- Enemy AI using NavMesh
-- Combat, damage, and health systems
-- Enemy waves, score, and persistent high score
-- Main menu, HUD, game over, and restart flow
-- Low-poly 3D visuals
+```text
+Assets/
+  _Project/
+    Animations/
+    Art/
+    Editor/
+    Input/
+    Materials/
+    Prefabs/
+    Scenes/
+    Scripts/
+      Combat/
+      Core/
+      Enemies/
+      Player/
+      Systems/
+      UI/
+  Plugins/WebGL/
+  Settings/Build Profiles/
+  ThirdParty/KayKit/
+Packages/
+ProjectSettings/
+```
 
-## Development status
+## Getting started
 
-Phases 2 through 4 are implemented and Play Mode tested. Phase 5 adds waves, progressive enemy difficulty, scoring, a persistent high score, and game states. The survival loop and improved combat HUD have been manually tested. The interactive pause, resume, restart and Game Over controls have passed local Play Mode tests. Main menu integration is implemented and awaits local validation. The existing Unity template assets and sample scene remain in place.
+1. Install Unity Editor **6000.6.12f1** through Unity Hub.
+2. Clone the repository:
 
-## Project setup
+   ```sh
+   git clone https://github.com/muhammedazimov/survival-arena.git
+   ```
 
-1. Install Unity Editor **6000.6.12f1** through Unity Hub, with macOS and WebGL build support as needed.
-2. Clone the repository and open its root folder as a Unity project in Unity Hub.
-3. Let Unity import assets and resolve the packages in `Packages/manifest.json`.
-4. In Unity, choose **Tools > Survival Arena > Build Prototype Arena** to generate `Assets/_Project/Scenes/Arena.unity` if it does not exist yet.
-5. Open `Arena.unity` and enter Play Mode to try the movement and camera prototype.
-6. In Unity, choose **Tools > Survival Arena > Setup Enemy Navigation** to create a baked NavMesh, the reusable Grunt prefab, and three test enemies in the existing Arena scene. Run this in Edit Mode; the command reuses existing assets and preserves the scene's player and camera setup.
-7. In Edit Mode, choose **Tools > Survival Arena > Setup Combat System** to update the player, Grunt prefab, and existing test Grunts. Save the scene, then enter Play Mode to test left-click melee attacks and enemy attacks. Escape toggles pause and resume; the click that recaptures the cursor does not attack.
-8. In Edit Mode, choose **Tools > Survival Arena > Setup Wave and Score Systems**. The command adds a Systems hierarchy and eight spawn points, removes the three known temporary test Grunts after validating their references, and adds Arena to the build scene list. It preserves the baked NavMesh and reusable Grunt prefab. Open Arena and enter Play Mode to test the survival loop.
+3. Open the cloned folder in Unity Hub and allow package resolution and asset import to complete.
+4. Open `Assets/_Project/Scenes/MainMenu.unity` and enter Play Mode.
 
-9. In Edit Mode, choose **Tools > Survival Arena > Setup Main Menu** to generate the MainMenu scene and register MainMenu and Arena in that order. Open MainMenu and enter Play Mode. The setup is safe to rerun and does not rebuild Arena.
+The main menu, arena, prefabs and navigation data are included in the repository. The editor setup utilities under Tools > Survival Arena are intended for project setup and regeneration; they are not required to play the existing scenes.
 
-## Enemy prototype
+## Building
 
-`EnemyController` pursues an explicitly assigned player target with a `NavMeshAgent`. The setup command configures an Arena `NavMeshSurface` from ground, walls, and obstacles, marks obstacle and wall tops nonwalkable, and saves baked navigation data.
+Install the corresponding platform support modules through Unity Hub. In Unity, open **File > Build Profiles**, select the desired profile, switch platforms if needed, and build to a directory outside the repository.
 
-## Combat prototype
+| Profile | Target | Validation |
+| --- | --- | --- |
+| Web - Desktop - Release | Desktop browsers | Published on itch.io; manually tested |
+| macOS | Apple silicon | Earlier native build played on M1; final revision not rebuilt |
+| Windows | x86-64 | Build completed; native execution not verified |
 
-`Health` owns current health and publishes health-change and death events. Player melee attacks can damage multiple Grunts in a frontal arc; Grunts pause navigation to attack a nearby visible player. Damage flashes and a brief filled melee wedge clarify hits and attack direction. Death handlers stop movement and attacks. The combat setup command assigns a dedicated Enemy layer while retaining Default for arena geometry and the existing player/camera layers. The final HUD and game-over flow are planned for later phases.
+The build scene order is MainMenu followed by Arena. The WebGL profile uses Brotli compression, DXT textures and disk-size optimization with LTO. Hosting must support the generated compressed files. Local Unity Cloud settings are not required for the project.
 
-## Survival loop and scoring
+## Testing and performance
 
-The first wave spawns three Grunts. Each later wave adds two enemies, with at most 30 alive at once. Kills award 100 points; completing wave *n* awards an additional `250 × n` points and heals the living player by 20 HP, up to maximum health. A five-second intermission separates waves. Enemy health starts at 50 and rises by 5 per wave; damage starts at 10 and rises by 1; speed starts at 3.5 m/s and rises by 0.1 m/s per wave, capped at 6 m/s. The best score is saved locally with PlayerPrefs when a run ends. A temporary screen-space HUD shows a large player health bar, wave, enemy counts, state, countdown, and scores. The Arena now has interactive Pause and Game Over panels. Restarting from either panel saves any earned high score and starts a new run. Returning to the main menu also saves any earned high score. The main menu includes Play, How to Play, saved high score, and Quit on non-WebGL platforms. Main menu scene generation and transitions require local Play Mode validation; final HUD layout remains planned.
+Manual testing covered movement, combat, wave progression, scoring, menu transitions, pause/resume, game over, restart and WebGL pointer capture. The published browser build passed the final itch.io acceptance checks.
 
-## Known issues
+Editor observations on a MacBook Air M1 (16 GB RAM) were approximately 170 FPS in the initial wave and 145 FPS in a stress run configured to spawn 30 enemies. These are point-in-time Editor measurements, not standalone or browser benchmarks. A sustained 30-enemy workload and long-session memory behavior have not been verified.
 
-- A Unity FMOD audio output error was observed during Play Mode. Its cause, impact, and resolution have not been confirmed. Audio settings have not been changed.
+## Current limitations
+
+- Audio and music are not implemented in version 0.1.0. An FMOD output warning was observed in the Editor and has not been resolved.
+- Desktop keyboard and mouse controls only; mobile and controller support are outside the current scope.
+- Windows runtime testing and final macOS build validation remain outstanding.
+- Automated test coverage has not been verified.
+
+Future improvements include audio, additional enemy types, directional movement animations and expanded combat mechanics.
+
+## Credits and licensing
+
+Game development: Mukhammad Azimov.
+
+Character models, dungeon assets and animations: [Kay Lousberg (KayKit)](https://kaylousberg.itch.io/). The Adventurers, Character Animations, Skeletons and Dungeon packs used in the project are distributed under CC0. Their original license files are preserved under `Assets/ThirdParty/KayKit/`.
+
+Built with Unity. Third-party assets and packages remain subject to their respective licenses. No separate open-source license for the project code is declared here.
